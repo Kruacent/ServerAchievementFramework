@@ -39,14 +39,21 @@ namespace ServerAchievementFramework.API.Handlers
                     return;
                 }
                 Database.Instance.AddIfNotExist(player);
-                Timing.CallDelayed(Timing.WaitForOneFrame,delegate 
+                Timing.CallDelayed(Timing.WaitForOneFrame,() => 
+                {
+                    try
                     {
                         Database.Instance.SetAchievements(player);
-                    });
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Warn("Error while updating the record to the database ; the database is probably off");
+                    }
+                    
+                });
             }
             catch (Exception e)
             {
-                Log.Warn(e);
                 Log.Warn("Error while updating the record to the database ; the database is probably off");
             }
             
