@@ -53,20 +53,16 @@ namespace ServerAchievementFramework.API.Feature
                 Log.Warn($"player {player.Nickname} ({player.UserId}) already has the achievement {Name}");
                 return;
             }
-            
 
-            try
-            {
-                Database.Instance.AddAchievementAsync(player, this);
-            }
-            catch (Exception e)
-            {
-                Log.Warn(e);
-                Log.Warn("Error while adding the record to the database ; the database is probably off");
-            }
-            _counter.Add(player, Objective);
+            Unlock(player);
+
+        }
+
+        private void Unlock(Player player)
+        {
+            _counter[player] = Objective;
+            Database.Instance.AddAchievementAsync(player, this);
             Show(player);
-
         }
 
 
@@ -229,6 +225,9 @@ namespace ServerAchievementFramework.API.Feature
         protected virtual void AddProgress(Player player, uint progressToAdd = 1)
         {
             Log.Debug($"adding {progressToAdd} to {player.UserId}");
+
+            if (HasUnlockedIt(player)) return;
+
             if (!_counter.ContainsKey(player))
             {
                 _counter.Add(player, StartingValue);
@@ -239,7 +238,7 @@ namespace ServerAchievementFramework.API.Feature
 
             if (_counter[player] >= Objective)
             {
-                GiveAchievement(player);
+                Unlock(player);
             }
         }
 

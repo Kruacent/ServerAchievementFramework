@@ -32,8 +32,6 @@ namespace ServerAchievementFramework
             SettingHandler = new();
 
             Exiled.Events.Handlers.Player.Verified += ServerHandler.OnVerified;
-            Exiled.Events.Handlers.Server.RoundEnded += ServerHandler.OnRoundEnding;
-            Exiled.Events.Handlers.Server.RestartingRound += ServerHandler.OnRestartingRound;
             SettingHandler.SubscribeEvents();
 
             Loader.Load();
@@ -41,9 +39,6 @@ namespace ServerAchievementFramework
         }
         public override void OnDisabled()
         {
-
-            Exiled.Events.Handlers.Server.RoundEnded -= ServerHandler.OnRoundEnding;
-            Exiled.Events.Handlers.Server.RestartingRound -= ServerHandler.OnRestartingRound;
             Exiled.Events.Handlers.Player.Verified -= ServerHandler.OnVerified;
             SettingHandler.UnsubscribeEvents();
 
@@ -51,6 +46,7 @@ namespace ServerAchievementFramework
             SettingHandler = null;
             Database.Instance = null;
             Instance = null;
+            Achievement.DeactivateAll();
             base.OnDisabled();
         }
 
