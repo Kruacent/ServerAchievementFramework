@@ -12,18 +12,6 @@ namespace ServerAchievementFramework.API.Handlers
 {
     internal class ServerHandler
     {
-        public void OnRoundEnding(RoundEndedEventArgs _)
-        {
-            Achievement.DeactivateAll();
-        }
-
-        public void OnRestartingRound()
-        {
-            
-            Achievement.DeactivateAll();
-        }
-
-
         internal void OnVerified(VerifiedEventArgs ev)
         {
             
