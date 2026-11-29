@@ -65,17 +65,19 @@ namespace ServerAchievementFramework.API.Utils
             LogDebug($"trying to add {p.Nickname} to the database");
             try
             {
-                using (MySqlCommand cmd = GetMySqlCommand())
-                {
-                    cmd.CommandText = "insert into Players VALUES (@value1,@value2);";
-                    cmd.Parameters.AddWithValue("@value1", info.UserId);
-                    cmd.Parameters.AddWithValue("@value2", info.AuthType);
-                    cmd.ExecuteNonQuery();
-                }
+                using MySqlCommand cmd = GetMySqlCommand();
+                using MySqlConnection _ = cmd.Connection;
+
+                cmd.CommandText = "insert into Players VALUES (@value1,@value2);";
+                cmd.Parameters.AddWithValue("@value1", info.UserId);
+                cmd.Parameters.AddWithValue("@value2", info.AuthType);
+                cmd.ExecuteNonQuery();
+
                 return true;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Log.Debug($"failed to add {p.Nickname} {ex}");
                 return false;
             }
         }
@@ -89,17 +91,19 @@ namespace ServerAchievementFramework.API.Utils
             LogDebug($"trying to remove {p.Nickname} to the database");
             try
             {
-                using (MySqlCommand cmd = GetMySqlCommand())
-                {
-                    cmd.CommandText = "DELETE FROM Players WHERE userID=@value1 AND authType=@value2";
-                    cmd.Parameters.AddWithValue("@value1", info.UserId);
-                    cmd.Parameters.AddWithValue("@value2", info.AuthType);
-                    cmd.ExecuteNonQuery();
-                }
+                using MySqlCommand cmd = GetMySqlCommand();
+                using MySqlConnection _ = cmd.Connection;
+
+                cmd.CommandText = "DELETE FROM Players WHERE userID=@value1 AND authType=@value2";
+                cmd.Parameters.AddWithValue("@value1", info.UserId);
+                cmd.Parameters.AddWithValue("@value2", info.AuthType);
+                cmd.ExecuteNonQuery();
+
                 return true;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Log.Debug($"failed to removed player {p.Nickname}: {ex}");
                 return false;
             }
         }
@@ -130,27 +134,28 @@ namespace ServerAchievementFramework.API.Utils
 
             try
             {
-                using (MySqlCommand cmd = GetMySqlCommand())
+                using MySqlCommand cmd = GetMySqlCommand();
+                using MySqlConnection _ = cmd.Connection;
+                
+                cmd.CommandText = "insert into PlayersAchievement (aPlayer, aPlayerAuth, AchievementId, aAchievementPlugin, progress) VALUES (@value1,@value2,@value3,@value4,@value5);";
+                cmd.Parameters.AddWithValue("@value1", info.UserId);
+                cmd.Parameters.AddWithValue("@value2", info.AuthType);
+                cmd.Parameters.AddWithValue("@value3", achievement.Id);
+                cmd.Parameters.AddWithValue("@value4", achievement.PrefixPlugin);
+
+
+                if (achievement is CounterAchievement ca)
                 {
-                    cmd.CommandText = "insert into PlayersAchievement (aPlayer, aPlayerAuth, AchievementId, aAchievementPlugin, progress) VALUES (@value1,@value2,@value3,@value4,@value5);";
-                    cmd.Parameters.AddWithValue("@value1", info.UserId);
-                    cmd.Parameters.AddWithValue("@value2", info.AuthType);
-                    cmd.Parameters.AddWithValue("@value3", achievement.Id);
-                    cmd.Parameters.AddWithValue("@value4", achievement.PrefixPlugin);
-
-
-                    if (achievement is CounterAchievement ca)
-                    {
-                        var progress = achievement.GetProgress(player);
-                        cmd.Parameters.AddWithValue("@value5", progress);
-                    }
-                    else
-                    {
-                        cmd.Parameters.AddWithValue("@value5", 1);
-                    }
-
-                    cmd.ExecuteNonQuery();
+                    var progress = achievement.GetProgress(player);
+                    cmd.Parameters.AddWithValue("@value5", progress);
                 }
+                else
+                {
+                    cmd.Parameters.AddWithValue("@value5", 1);
+                }
+
+                cmd.ExecuteNonQuery();
+
                 return true;
             }
             catch (Exception e)
@@ -187,6 +192,8 @@ namespace ServerAchievementFramework.API.Utils
             try
             {
                 using MySqlCommand cmd = GetMySqlCommand();
+                using MySqlConnection _ = cmd.Connection;
+
                 cmd.CommandText = "insert into PlayersAchievement (aPlayer, aPlayerAuth, AchievementId, aAchievementPlugin, progress) VALUES (@value1,@value2,@value3,@value4,@value5) ON DUPLICATE KEY UPDATE progress = VALUES(progress);";
                 cmd.Parameters.AddWithValue("@value1", info.UserId);
                 cmd.Parameters.AddWithValue("@value2", info.AuthType);
@@ -218,29 +225,27 @@ namespace ServerAchievementFramework.API.Utils
             LogDebug($"trying adding {achievement.Name} achievement to db");
             try
             {
-                using (MySqlCommand cmd = GetMySqlCommand())
+                using MySqlCommand cmd = GetMySqlCommand();
+                using MySqlConnection _ = cmd.Connection;
+                 
+                cmd.CommandText = "insert ignore into Achievements VALUES (@value1,@value2,@value3,@value4,@value5,@value6) ON DUPLICATE KEY UPDATE target = VALUES(target);";
+
+                cmd.Parameters.AddWithValue("@value1", achievement.Id);
+                cmd.Parameters.AddWithValue("@value2", achievement.PrefixPlugin);
+                cmd.Parameters.AddWithValue("@value3", achievement.Name);
+                cmd.Parameters.AddWithValue("@value4", achievement.Description);
+                cmd.Parameters.AddWithValue("@value5", achievement.IsHidden);
+
+                if (achievement is CounterAchievement ca)
                 {
-                    cmd.CommandText = "insert ignore into Achievements VALUES (@value1,@value2,@value3,@value4,@value5,@value6) ON DUPLICATE KEY UPDATE target = VALUES(target);";
-
-                    cmd.Parameters.AddWithValue("@value1", achievement.Id);
-                    cmd.Parameters.AddWithValue("@value2", achievement.PrefixPlugin);
-                    cmd.Parameters.AddWithValue("@value3", achievement.Name);
-                    cmd.Parameters.AddWithValue("@value4", achievement.Description);
-                    cmd.Parameters.AddWithValue("@value5", achievement.IsHidden);
-
-                    if (achievement is CounterAchievement ca)
-                    {
-                        cmd.Parameters.AddWithValue("@value6", ca.Objective);
-                    }
-                    else
-                    {
-                        cmd.Parameters.AddWithValue("@value6", 1);
-                    }
-
-
-                    
-                    cmd.ExecuteNonQuery();
+                    cmd.Parameters.AddWithValue("@value6", ca.Objective);
                 }
+                else
+                {
+                    cmd.Parameters.AddWithValue("@value6", 1);
+                }
+
+                cmd.ExecuteNonQuery();
             }
             catch (Exception e)
             {
@@ -261,43 +266,42 @@ namespace ServerAchievementFramework.API.Utils
 
             LogDebug($"trying get {info.UserId}'s achievements");
 
-            using (MySqlCommand cmd = GetMySqlCommand())
+            using MySqlCommand cmd = GetMySqlCommand();
+            using MySqlConnection _ = cmd.Connection;
+            cmd.CommandText = "SELECT * FROM PlayersAchievement WHERE aPlayer = @userid AND aPlayerAuth =@auth";
+            cmd.Parameters.AddWithValue("@userid", info.UserId);
+            cmd.Parameters.AddWithValue("@auth", info.AuthType);
+
+            using (MySqlDataReader reader = cmd.ExecuteReader())
             {
-                cmd.CommandText = "SELECT * FROM PlayersAchievement WHERE aPlayer = @userid AND aPlayerAuth =@auth";
-                cmd.Parameters.AddWithValue("@userid", info.UserId);
-                cmd.Parameters.AddWithValue("@auth", info.AuthType);
 
-                using (MySqlDataReader reader = cmd.ExecuteReader())
+                while (reader.Read())
                 {
-
-                    while (reader.Read())
-                    {
-                        var aAchievementName = reader["AchievementId"];
-                        var aAchievementPlugin = reader["aAchievementPlugin"];
-                        var progress = reader["progress"];
-                        LogDebug($"Achievement : {aAchievementName} from {aAchievementPlugin}");
+                    var aAchievementName = reader["AchievementId"];
+                    var aAchievementPlugin = reader["aAchievementPlugin"];
+                    var progress = reader["progress"];
+                    LogDebug($"Achievement : {aAchievementName} from {aAchievementPlugin}");
 
                         
 
-                        if(Achievement.TryGet((string)aAchievementName, (string)aAchievementPlugin, out Achievement achievement))
+                    if(Achievement.TryGet((string)aAchievementName, (string)aAchievementPlugin, out Achievement achievement))
+                    {
+                            
+                        try
                         {
-                            
-                            try
-                            {
-                                LogDebug("progress db =" + progress);
-                                LogDebug("objective =" + achievement.Objective);
+                            LogDebug("progress db =" + progress);
+                            LogDebug("objective =" + achievement.Objective);
 
-                                achievement.SetProgress(player, (uint)(int)progress);
-                                result.Add(achievement);
-                                LogDebug("unlock =" + achievement.HasUnlockedIt(player));
-                            }
-                            catch(Exception e)
-                            {
-                                Log.Error(e);
-                            }
-                            
-                            
+                            achievement.SetProgress(player, (uint)(int)progress);
+                            result.Add(achievement);
+                            LogDebug("unlock =" + achievement.HasUnlockedIt(player));
                         }
+                        catch(Exception e)
+                        {
+                            Log.Error(e);
+                        }
+                            
+                            
                     }
                 }
             }
