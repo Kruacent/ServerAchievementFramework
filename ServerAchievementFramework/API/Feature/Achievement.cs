@@ -37,7 +37,7 @@ namespace ServerAchievementFramework.API.Feature
         public abstract string Description { get; }
         public virtual bool IsHidden { get; } = false;
 
-        private Dictionary<Player, uint> _counter { get; } = new();
+        private Dictionary<string, uint> _counter { get; } = new();
 
         public virtual uint Objective { get; } = 1;
 
@@ -60,7 +60,7 @@ namespace ServerAchievementFramework.API.Feature
 
         private void Unlock(Player player)
         {
-            _counter[player] = Objective;
+            _counter[player.UserId] = Objective;
             Database.Instance.AddAchievementAsync(player, this);
             Show(player);
         }
@@ -214,12 +214,12 @@ namespace ServerAchievementFramework.API.Feature
 
         private void SetAchievement(Player player)
         {
-            _counter[player] = Objective;
+            _counter[player.UserId] = Objective;
         }
 
         public void SetProgress(Player player, uint progress)
         {
-            _counter[player] = progress;
+            _counter[player.UserId] = progress;
         }
 
         protected virtual void AddProgress(Player player, uint progressToAdd = 1)
@@ -228,15 +228,15 @@ namespace ServerAchievementFramework.API.Feature
 
             if (HasUnlockedIt(player)) return;
 
-            if (!_counter.ContainsKey(player))
+            if (!_counter.ContainsKey(player.UserId))
             {
-                _counter.Add(player, StartingValue);
+                _counter.Add(player.UserId, StartingValue);
             }
 
-            _counter[player] += progressToAdd;
+            _counter[player.UserId] += progressToAdd;
 
 
-            if (_counter[player] >= Objective)
+            if (_counter[player.UserId] >= Objective)
             {
                 Unlock(player);
             }
@@ -255,13 +255,13 @@ namespace ServerAchievementFramework.API.Feature
 
         public uint GetProgress(Player player)
         {
-            return _counter[player];
+            return _counter[player.UserId];
         }
 
         public bool TryGetProgress(Player player, out uint counter)
         {
             
-            return _counter.TryGetValue(player,out counter);
+            return _counter.TryGetValue(player.UserId ,out counter);
         }
 
         public override string ToString()
