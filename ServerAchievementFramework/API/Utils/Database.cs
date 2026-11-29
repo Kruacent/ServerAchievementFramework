@@ -194,7 +194,7 @@ namespace ServerAchievementFramework.API.Utils
                 using MySqlCommand cmd = GetMySqlCommand();
                 using MySqlConnection _ = cmd.Connection;
 
-                cmd.CommandText = "insert into PlayersAchievement (aPlayer, aPlayerAuth, AchievementId, aAchievementPlugin, progress) VALUES (@value1,@value2,@value3,@value4,@value5) ON DUPLICATE KEY UPDATE progress = VALUES(progress);";
+                cmd.CommandText = "insert into PlayersAchievement (aPlayer, aPlayerAuth, AchievementId, aAchievementPlugin, progress) VALUES (@value1,@value2,@value3,@value4,@value5) ON DUPLICATE KEY UPDATE progress = GREATEST(progress, VALUES(progress));";
                 cmd.Parameters.AddWithValue("@value1", info.UserId);
                 cmd.Parameters.AddWithValue("@value2", info.AuthType);
                 cmd.Parameters.AddWithValue("@value3", achievement.Id);
