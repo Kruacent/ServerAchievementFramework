@@ -10,6 +10,14 @@ export const fr = (f: Formatters) => {
     siteName: "Server Achievement Framework",
     siteDescription: "Succès du serveur, progression des joueurs et classement.",
     nav: { achievements: "Succès", leaderboard: "Classement", players: "Joueurs" },
+    auth: {
+      login: "Connexion Steam",
+      logout: "Déconnexion",
+      account: "Mon profil",
+      error: "État de connexion indisponible.",
+      notRegistered: "Ce compte Steam n'est pas enregistré dans la base de ce serveur.",
+      profileUnavailable: "Le profil Steam est temporairement indisponible.",
+    },
     language: "Langue",
     noDescription: "Aucune description.",
     hiddenCount: (n: number) => `${f.number(n)} succès caché${s(n)}`,
@@ -74,6 +82,7 @@ export const fr = (f: Formatters) => {
     achievement: {
       notFound: "Succès introuvable",
       back: "Tous les succès",
+      hiddenUnlocked: "Tu as débloqué ce succès caché.",
       share: "des joueurs ont ce succès",
       unlockedBy: (n: number) => `Débloqué par ${f.number(n)} joueur${s(n)}`,
       nobody: "Personne n’a encore débloqué ce succès.",

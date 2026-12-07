@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Achievement } from "@/utils/api";
+import type { AchievementCard } from "@/utils/api";
 import {
   categoriesOf,
   filterAchievements,
@@ -20,7 +20,7 @@ export function AchievementBrowser({
   achievements,
   hiddenCount,
 }: {
-  achievements: Achievement[];
+  achievements: AchievementCard[];
   hiddenCount: number;
 }) {
   const { t, locale, percent } = useI18n();
@@ -81,13 +81,24 @@ export function AchievementBrowser({
               <AchievementRow
                 name={achievement.achName}
                 description={achievement.description || t.noDescription}
-                percent={achievement.percent_completed}
+                state={achievement.hidden === 1 ? "hidden" : "unlocked"}
+                percent={
+                  achievement.hidden === 1
+                    ? undefined
+                    : achievement.percent_completed
+                }
                 href={achievementHref(achievement)}
-                meta={`${t.playerCount(achievement.players_count)} · ${achievement.category}`}
+                meta={
+                  achievement.hidden === 1
+                    ? undefined
+                    : `${t.playerCount(achievement.players_count)} · ${achievement.category}`
+                }
                 aside={
-                  <span className="shrink-0 tabular-nums text-ink">
-                    {percent(achievement.percent_completed)}
-                  </span>
+                  achievement.hidden === 1 ? undefined : (
+                    <span className="shrink-0 tabular-nums text-ink">
+                      {percent(achievement.percent_completed)}
+                    </span>
+                  )
                 }
               />
             </li>

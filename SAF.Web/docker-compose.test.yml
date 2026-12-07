@@ -1,0 +1,51 @@
+name: saf-test
+
+services:
+  db-test:
+    build: ./Database
+    volumes:
+      - ./Database/TestData.sql:/docker-entrypoint-initdb.d/02-test-data.sql:ro
+    environment:
+      MYSQL_ROOT_PASSWORD: test-root-password
+      MYSQL_DATABASE: SAFSql
+      MYSQL_USER: SAFUser
+      MYSQL_PASSWORD: test-password
+    ports:
+      - "127.0.0.1:3308:3306"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  api:
+    build: ./Server
+    depends_on:
+      db-test:
+        condition: service_healthy
+    environment:
+      DB_HOST: db-test
+      DB_PORT: 3306
+      DB_DATABASE: SAFSql
+      DB_USER: SAFUser
+      DB_PASSWORD: test-password
+      SERVER_PORT: 5000
+      STEAM_API_KEY: ${STEAM_API_KEY:-}
+      AUTH_SECRET: test-only-local-secret-not-for-deployment-32-bytes
+      CORS_ORIGINS: http://localhost:3001
+    ports:
+      - "127.0.0.1:5001:5000"
+
+  web:
+    build: ./Client
+    depends_on:
+      - api
+    environment:
+      API_URL: http://api:5000
+      SITE_URL: http://localhost:3001
+      AUTH_SECRET: test-only-local-secret-not-for-deployment-32-bytes
+    ports:
+      - "127.0.0.1:3001:3000"
