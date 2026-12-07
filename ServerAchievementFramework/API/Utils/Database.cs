@@ -17,11 +17,13 @@ namespace ServerAchievementFramework.API.Utils
 {
     internal class Database
     {
-        private string DBConnect;
+        private readonly string DBConnect;
 
         internal static Database Instance { get; set; }
 
         private static Config Config => MainPlugin.Instance.Config;
+
+        private bool exception = false;
 
         internal Database() 
         {
@@ -38,7 +40,8 @@ namespace ServerAchievementFramework.API.Utils
             catch (Exception)
             {
                 connect.Dispose();
-                throw new Exception("no connection??");
+                Log.Error("no connection??");
+                exception = true;
             }
             return connect;
 
@@ -58,6 +61,9 @@ namespace ServerAchievementFramework.API.Utils
 
         public bool AddIfNotExist(Player p)
         {
+            if (exception) throw new NoConnectionException();
+
+
             if (!PlayerInfo.TryCreate(p, out PlayerInfo info))
             {
                 return false;
@@ -84,6 +90,8 @@ namespace ServerAchievementFramework.API.Utils
 
         public bool RemoveIfExist(Player p)
         {
+            if (exception) throw new NoConnectionException();
+
             if (!PlayerInfo.TryCreate(p, out PlayerInfo info))
             {
                 return false;
@@ -111,6 +119,7 @@ namespace ServerAchievementFramework.API.Utils
 
         public void AddAchievementAsync(Player player, Achievement achievement)
         {
+            if (exception) throw new NoConnectionException();
             Task.Run(() => AddAchievement(player, achievement));
         }
 
@@ -168,6 +177,7 @@ namespace ServerAchievementFramework.API.Utils
 
         public void AddProgressAsync(Player player, CounterAchievement achievement)
         {
+            if (exception) throw new NoConnectionException();
             Task.Run(() => AddProgress(player, achievement));
         }
 
@@ -221,7 +231,7 @@ namespace ServerAchievementFramework.API.Utils
         /// <param name="achievement">The <see cref="Achievement"/> to add</param>
         public void AddAchievementToDB(Achievement achievement)
         {
-
+            if (exception) throw new NoConnectionException();
             LogDebug($"trying adding {achievement.Name} achievement to db");
             try
             {
@@ -257,6 +267,7 @@ namespace ServerAchievementFramework.API.Utils
 
         public IEnumerable<Achievement> SetAchievements(Player player)
         {
+            if (exception) throw new NoConnectionException();
             List<Achievement> result = new();
             if(!PlayerInfo.TryCreate(player, out PlayerInfo info))
             {

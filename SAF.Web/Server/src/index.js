@@ -5,6 +5,7 @@ import cors from 'cors';
 import { pool } from './config/database.js';
 import achievementEndpoint from './api/v1/Achievement.js';
 import achievementCategoryEndpoint from './api/v1/AchievementCategory.js';
+import authEndpoint from './api/v1/Auth.js';
 import playerEndpoint from './api/v1/Players.js';
 import statsEndpoint from './api/v1/Stats.js';
 
@@ -33,6 +34,7 @@ app.use((req, res, next) => {
 
 app.use('/v1/achievement', achievementEndpoint);
 app.use('/v1/achievement-category', achievementCategoryEndpoint);
+app.use('/v1/auth', authEndpoint);
 app.use('/v1/players', playerEndpoint);
 app.use('/v1/stats', statsEndpoint);
 

@@ -175,7 +175,15 @@ namespace ServerAchievementFramework.API.Feature
                     eventAchievement.SubscribeEvents();
                 }
                 list.Add(achievement);
-                Database.Instance.AddAchievementToDB(achievement);
+                try
+                {
+                    Database.Instance.AddAchievementToDB(achievement);
+                }
+                catch (Exception e)
+                {
+                    Log.Error(e);
+                }
+                
             }
 
         }

@@ -16,7 +16,8 @@ import {
   displayName,
 } from "@/utils/format";
 import { getI18n } from "@/utils/locale";
-import { buildProfile } from "@/utils/profile";
+import { buildProfile, hiddenAchievementsOwned } from "@/utils/profile";
+import { getAuthenticatedSteamId } from "@/utils/viewer";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,19 @@ export default async function PlayerPage({ params }: Props) {
     getOverview(),
   ]);
   if (!player) notFound();
+
+  const steamId = await getAuthenticatedSteamId();
+  const viewer =
+    steamId && player.userID === `${steamId}@steam`
+      ? player
+      : steamId
+        ? await getPlayer(`${steamId}@steam`)
+        : null;
+  const ownedHidden = new Set(
+    hiddenAchievementsOwned(viewer).map(({ plugin, achievement_id }) =>
+      achievementKey({ plugin, achievement_id }),
+    ),
+  );
 
   const { unlocked, locked, hiddenLocked } = buildProfile(
     player,
@@ -76,25 +90,50 @@ export default async function PlayerPage({ params }: Props) {
             <p className={emptyClass}>{t.profile.none}</p>
           ) : (
             <ul className="space-y-1">
-              {unlocked.map(({ global, ...achievement }, index) => (
-                <li key={index}>
-                  <AchievementRow
-                    name={global ? achievement.achName : t.hiddenName}
-                    description={achievement.description || t.noDescription}
-                    state={global ? "unlocked" : "hidden"}
-                    href={global && achievementHref(global)}
-                    meta={global && t.ofPlayers(global.percent_completed)}
-                    aside={
-                      <span className="shrink-0 text-right text-xs text-muted">
-                        {t.profile.unlockedOn}{" "}
-                        <span className="sm:block sm:text-sm sm:text-body">
-                          {date(achievement.obtained_at)}
+              {unlocked.map(({ global, ...achievement }, index) => {
+                const hiddenRef =
+                  achievement.plugin !== null &&
+                  achievement.achievement_id !== null
+                    ? {
+                        plugin: achievement.plugin,
+                        achievement_id: achievement.achievement_id,
+                      }
+                    : null;
+                const revealHidden =
+                  achievement.hidden === 1 &&
+                  hiddenRef !== null &&
+                  ownedHidden.has(achievementKey(hiddenRef));
+                const showDetails = Boolean(global) || revealHidden;
+                const href = global
+                  ? achievementHref(global)
+                  : revealHidden && hiddenRef
+                    ? achievementHref(hiddenRef)
+                    : undefined;
+
+                return (
+                  <li key={index}>
+                    <AchievementRow
+                      name={showDetails ? achievement.achName : t.hiddenName}
+                      description={
+                        showDetails
+                          ? achievement.description || t.noDescription
+                          : t.hiddenDescription
+                      }
+                      state={achievement.hidden ? "hidden" : "unlocked"}
+                      href={href}
+                      meta={global && t.ofPlayers(global.percent_completed)}
+                      aside={
+                        <span className="shrink-0 text-right text-xs text-muted">
+                          {t.profile.unlockedOn}{" "}
+                          <span className="sm:block sm:text-sm sm:text-body">
+                            {date(achievement.obtained_at)}
+                          </span>
                         </span>
-                      </span>
-                    }
-                  />
-                </li>
-              ))}
+                      }
+                    />
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>
