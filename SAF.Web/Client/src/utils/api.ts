@@ -13,10 +13,16 @@ export class ApiError extends Error {
 }
 
 /** GET a JSON resource. Resolves to null on 404, throws ApiError otherwise. */
-async function get<T>(path: string): Promise<T | null> {
+async function get<T>(
+  path: string,
+  headers?: HeadersInit,
+): Promise<T | null> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}/v1${path}`, { cache: "no-store" });
+    response = await fetch(`${API_URL}/v1${path}`, {
+      cache: "no-store",
+      headers,
+    });
   } catch {
     throw new ApiError(`API injoignable (${API_URL}).`, 503);
   }
@@ -59,10 +65,24 @@ export type Achievement = AchievementRef & {
   description: string | null;
   /** The declaring plugin: the database has no other grouping. */
   category: string;
+  hidden: 0;
   target: number;
   players_count: number;
   percent_completed: number;
 };
+
+export type HiddenAchievement= Pick<
+  Achievement,
+  "plugin" | "achievement_id" | "achName" | "description" | "category"
+> & { hidden: 1 };
+
+export type HiddenAchievementDetail = HiddenAchievement & {
+  players_count: number;
+  percent_completed: number;
+  players: (PlayerRef & { obtained_at: string })[];
+};
+
+export type AchievementCard = Achievement | HiddenAchievement;
 
 export type AchievementDetail = Achievement & {
   players: (PlayerRef & { obtained_at: string })[];
@@ -136,6 +156,24 @@ export async function getAchievement({
     `/achievement/${encodeURIComponent(plugin)}/${encodeURIComponent(achievement_id)}`,
   );
   return row ? (normaliseAchievement(row) as AchievementDetail) : null;
+}
+
+export async function getHiddenAchievement(
+  { plugin, achievement_id }: AchievementRef,
+  sessionToken: string,
+): Promise<HiddenAchievementDetail | null> {
+  const row = await get<Raw<HiddenAchievementDetail>>(
+    `/achievement/hidden/${encodeURIComponent(plugin)}/${encodeURIComponent(achievement_id)}`,
+    { Authorization: `Bearer ${sessionToken}` },
+  );
+  return row
+    ? {
+        ...row,
+        hidden: 1,
+        players_count: num(row.players_count),
+        percent_completed: num(row.percent_completed),
+      }
+    : null;
 }
 
 export function getRecentUnlocks(limit = 10): Promise<RecentUnlock[]> {

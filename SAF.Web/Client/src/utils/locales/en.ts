@@ -6,6 +6,14 @@ export const en = (f: Formatters): Dictionary => {
     siteName: "Server Achievement Framework",
     siteDescription: "Server achievements, player progress and leaderboard.",
     nav: { achievements: "Achievements", leaderboard: "Leaderboard", players: "Players" },
+    auth: {
+      login: "Sign in with Steam",
+      logout: "Sign out",
+      account: "My profile",
+      error: "Sign-in status unavailable.",
+      notRegistered: "This Steam account is not registered in this server's database.",
+      profileUnavailable: "The Steam profile is temporarily unavailable.",
+    },
     language: "Language",
     noDescription: "No description.",
     hiddenCount: (n) => `${f.number(n)} hidden achievement${s(n)}`,
@@ -69,6 +77,7 @@ export const en = (f: Formatters): Dictionary => {
     achievement: {
       notFound: "Achievement not found",
       back: "All achievements",
+      hiddenUnlocked: "You have unlocked this hidden achievement.",
       share: "of players have this achievement",
       unlockedBy: (n) => `Unlocked by ${f.number(n)} player${s(n)}`,
       nobody: "Nobody has unlocked this achievement yet.",

@@ -11,24 +11,30 @@ import {
   getAchievements,
   getLeaderboard,
   getOverview,
+  getPlayer,
   getRecentUnlocks,
 } from "@/utils/api";
 import { achievementHref, displayName, playerHref, withRanks } from "@/utils/format";
 import { getI18n } from "@/utils/locale";
+import { hiddenAchievementsOwned } from "@/utils/profile";
+import { getAuthenticatedSteamId } from "@/utils/viewer";
 
 export const dynamic = "force-dynamic";
 
 const sectionHead = "mb-4 flex items-baseline justify-between gap-4";
 
 export default async function Home() {
-  const [{ t, relative }, overview, achievements, recent, leaderboard] =
+  const steamId = await getAuthenticatedSteamId();
+  const [{ t, relative }, overview, achievements, recent, leaderboard, viewer] =
     await Promise.all([
       getI18n(),
       getOverview(),
       getAchievements(),
       getRecentUnlocks(8),
       getLeaderboard(5),
+      steamId ? getPlayer(`${steamId}@steam`) : Promise.resolve(null),
     ]);
+  const ownedHidden = hiddenAchievementsOwned(viewer);
   const top = withRanks(leaderboard).filter((player) => player.unlocked > 0);
 
   return (
@@ -53,8 +59,11 @@ export default async function Home() {
             <span className="text-sm text-muted">{t.home.percentColumn}</span>
           </header>
           <AchievementBrowser
-            achievements={achievements}
-            hiddenCount={overview.hidden_achievements}
+            achievements={[...achievements, ...ownedHidden]}
+            hiddenCount={Math.max(
+              0,
+              overview.hidden_achievements - ownedHidden.length,
+            )}
           />
         </section>
 

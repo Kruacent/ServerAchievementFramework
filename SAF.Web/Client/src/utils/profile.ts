@@ -1,5 +1,6 @@
 import type {
   Achievement,
+  HiddenAchievement,
   Overview,
   PlayerAchievement,
   PlayerDetail,
@@ -16,6 +17,29 @@ export type Profile = {
   locked: Locked[];
   hiddenLocked: number;
 };
+
+export function hiddenAchievementsOwned(
+  player: PlayerDetail | null,
+): HiddenAchievement[] {
+  return (player?.achievements ?? []).flatMap((achievement) => {
+    if (
+      achievement.hidden !== 1 ||
+      !achievement.plugin ||
+      !achievement.achievement_id
+    ) {
+      return [];
+    }
+
+    return [{
+      plugin: achievement.plugin,
+      achievement_id: achievement.achievement_id,
+      achName: achievement.achName,
+      description: achievement.description,
+      category: achievement.plugin,
+      hidden: 1,
+    }];
+  });
+}
 
 function keyOf({ plugin, achievement_id }: PlayerAchievement) {
   if (plugin === null || achievement_id === null) return null;
