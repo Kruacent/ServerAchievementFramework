@@ -157,7 +157,7 @@ namespace ServerAchievementFramework.API.Feature
 
         public static void Register(Achievement achievement)
         {
-            Log.Send($"REGISTERING {achievement.Name}", Discord.LogLevel.Info, ConsoleColor.DarkBlue);
+            Exiled.API.Features.Log.Send($"REGISTERING {achievement.Name}", Exiled.API.Enums.LogLevel.Info, ConsoleColor.DarkBlue);
             if (achievement == null)
             {
                 Log.Error("achievement null");
